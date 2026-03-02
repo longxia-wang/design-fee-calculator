@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>工程设计费计算器</title>
+    <script src="https://lf1-cdn-tos.bytegoofy.com/goofy/lark/op/h5-js-sdk-1.5.21.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; padding: 16px; padding-bottom: 80px;
+        }
+        .header { text-align: center; padding: 24px 0; color: white; }
+        .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+        .header p { font-size: 13px; opacity: 0.9; }
+        .card {
+            background: white; border-radius: 12px; padding: 20px;
+            margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .card-title {
+            font-size: 17px; font-weight: 600; color: #1f2329;
+            margin-bottom: 16px; padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .card-title::before {
+            content: ''; width: 3px; height: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 14px; font-weight: 500; color: #4e5969; margin-bottom: 8px; }
+        .form-input, .form-select {
+            width: 100%; padding: 12px 14px; border: 1.5px solid #e5e6eb;
+            border-radius: 8px; font-size: 15px; background: #fafbfc;
+        }
+        .radio-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .radio-label {
+            display: flex; align-items: center; justify-content: center;
+            padding: 12px; border: 1.5px solid #e5e6eb;
+            border-radius: 8px; cursor: pointer; background: #fafbfc; font-size: 14px;
+        }
+        .radio-label input[type="radio"] { display: none; }
+        .radio-label.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border-color: transparent;
+        }
+        .checkbox-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .checkbox-label {
+            display: flex; align-items: center; padding: 12px;
+            border: 1.5px solid #e5e6eb; border-radius: 8px;
+            cursor: pointer; background: #fafbfc; font-size: 13px;
+        }
+        .checkbox-label input[type="checkbox"] { width: 18px; height: 18px; margin-right: 8px; }
+        .checkbox-label.checked { background: rgba(102, 126, 234, 0.1); border-color: #667eea; }
+        .coeff-badge { margin-left: auto; font-size: 12px; color: #667eea; font-weight: 600; }
+        .slider { width: 100%; height: 6px; border-radius: 3px; background: #e5e6eb; outline: none; }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer; box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
+        }
+.slider-value { text-align: center; margin-top: 6px; font-size: 16px; font-weight: 600; color: #667eea; }
+.btn-primary {
+width: 100%; padding: 14px;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white; border: none; border-radius: 10px;
+font-size: 16px; font-weight: 600; cursor: pointer;
+box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); margin-top: 10px;
+}
+.result-card {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: white; border-radius: 12px; padding: 24px;
+text-align: center; box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+}
+.result-label { font-size: 14px; opacity: 0.9; margin-bottom: 8px; }
+.result-value { font-size: 42px; font-weight: 700; margin-bottom: 4px; }
+.result-unit { font-size: 16px; opacity: 0.9; }
+.result-yuan { font-size: 13px; opacity: 0.8; margin-top: 6px; }
+.result-detail { background: rgba(255,255,255,0.12); border-radius: 10px; padding: 16px; margin-top: 20px; }
+.detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.15); font-size: 14px; }
+.formula-box { background: rgba(255,255,255,0.1); border-radius: 8px; padding: 12px; margin-top: 16px; font-size: 12px; }
+.hidden { display: none; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #e5e6eb; }
+th { background: #f5f7fa; font-weight: 600; color: #4e5969; }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>工程设计费计算器</h1>
+<p>基于《工程勘察设计收费标准》（2002年修订本）</p>
+</div>
+<div class="card">
+<div class="card-title">工程信息</div>
+<div class="form-group">
+<label class="form-label">工程投资额（万元）</label>
+<input type="number" class="form-input" id="projectValue" placeholder="请输入工程投资额" step="0.01">
+</div>
+<div class="form-group">
+<label class="form-label">工程专业</label>
+<select class="form-select" id="profession" onchange="updateSubProfessions()">
+<option value="建筑">建筑</option><option value="市政">市政</option>
+<option value="公路">公路</option><option value="水利">水利</option>
+<option value="电力">电力</option><option value="通信">通信</option>
+<option value="化工">化工</option><option value="冶金">冶金</option>
+</select>
+</div>
+<div class="form-group">
+<label class="form-label">工程类型</label>
+<select class="form-select" id="professionSub"></select>
+</div>
+<div class="form-group">
+<label class="form-label">工程复杂程度</label>
+<div class="radio-group" id="complexityGroup">
+<label class="radio-label" onclick="selectComplexity(0.85, this)"><input type="radio" name="complexity" value="0.85"> 简单</label>
+<label class="radio-label active" onclick="selectComplexity(1.0, this)"><input type="radio" name="complexity" value="1.0" checked> 一般</label>
+<label class="radio-label" onclick="selectComplexity(1.15, this)"><input type="radio" name="complexity" value="1.15"> 复杂</label>
+<label class="radio-label" onclick="selectComplexity(1.3, this)"><input type="radio" name="complexity" value="1.3"> 特别复杂</label>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">附加调整因素</label>
+<div class="checkbox-group">
+<label class="checkbox-label" onclick="toggleCheckbox(this, 'rebuild')"><input type="checkbox" id="rebuild" data-coeff="1.1"><span>改扩建工程</span><span class="coeff-badge">×1.1</span></label>
+<label class="checkbox-label" onclick="toggleCheckbox(this, 'remote')"><input type="checkbox" id="remote" data-coeff="1.1"><span>偏远地区</span><span class="coeff-badge">×1.1</span></label>
+<label class="checkbox-label" onclick="toggleCheckbox(this, 'newTech')"><input type="checkbox" id="newTech" data-coeff="1.1"><span>采用新技术</span><span class="coeff-badge">×1.1</span></label>
+<label class="checkbox-label" onclick="toggleCheckbox(this, 'shortCycle')"><input type="checkbox" id="shortCycle" data-coeff="1.2"><span>缩短设计周期</span><span class="coeff-badge">×1.2</span></label>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">收费折扣</label>
+<div class="slider-container">
+<input type="range" class="slider" id="discount" min="20" max="100" value="100" oninput="updateSliderValue(this.value)">
+<div class="slider-value" id="discountValue">100%</div>
+</div>
+</div>
+<button class="btn-primary" onclick="calculate()">计算设计费</button>
+</div>
+<div class="card hidden" id="resultCard">
+<div class="result-card">
+<div class="result-label">工程设计收费</div>
+<div class="result-value" id="finalFee">0.00</div>
+<div class="result-unit">万元</div>
+<div class="result-yuan" id="finalFeeYuan">0 元</div>
+<div class="result-detail">
+<div class="detail-row"><span class="label">收费基价</span><span class="value" id="basePrice">0.00 万元</span></div>
+<div class="detail-row"><span class="label">专业调整系数</span><span class="value" id="profCoeff">1.0</span></div>
+<div class="detail-row"><span class="label">复杂程度系数</span><span class="value" id="complexCoeff">1.0</span></div>
+<div class="detail-row"><span class="label">附加调整系数</span><span class="value" id="addCoeff">1.0</span></div>
+<div class="detail-row"><span class="label">收费基准价</span><span class="value" id="benchmarkPrice">0.00 万元</span></div>
+<div class="detail-row"><span class="label">折扣</span><span class="value" id="discountRate">100%</span></div>
+</div>
+<div class="formula-box" id="formula"></div>
+</div>
+</div>
+<div class="card">
+<div class="card-title">收费基价参考表</div>
+<div class="table-container">
+<table id="priceTable"><thead><tr><th>计费额（万元）</th><th>基价（万元）</th></tr></thead><tbody id="priceTableBody"></tbody></table>
+</div>
+<div class="info-section" style="background:#f0f4ff;border-left:3px solid #667eea;padding:16px;margin-top:16px;">
+<h4 style="color:#667eea;margin-bottom:10px;">使用说明</h4>
+<ul style="margin-left:18px;color:#4e5969;line-height:1.8;font-size:13px;">
+<li>收费基价采用线性插值法计算</li><li>专业系数根据工程类型确定</li>
+<li>复杂程度系数根据技术难度确定</li><li>附加系数根据实际情况累乘</li>
+</ul>
+</div>
+</div>
+</div>
+<script>
+const basePriceTable = [
+{min:0,max:200,price:9.0},{min:200,max:500,price:20.9},{min:500,max:1000,price:38.8},
+{min:1000,max:3000,price:103.8},{min:3000,max:5000,price:163.9},{min:5000,max:8000,price:249.6},
+{min:8000,max:10000,price:304.8},{min:10000,max:20000,price:566.8},{min:20000,max:40000,price:1054.0},
+{min:40000,max:60000,price:1515.2},{min:60000,max:80000,price:1960.1},{min:80000,max:100000,price:2393.4},
+{min:100000,max:200000,price:4450.8},{min:200000,max:400000,price:8276.7},{min:400000,max:600000,price:11897.5},
+{min:600000,max:800000,price:15391.4},{min:800000,max:1000000,price:18793.8},{min:1000000,max:2000000,price:34948.9}
+];
+const professionCoefficients = {
+'建筑':{'一般':1.0,'复杂':1.15,'较复杂':1.0},'市政':{'道路':0.9,'桥隧':1.1,'给排水':1.0,'燃气':1.0},
+'公路':{'高速':1.0,'一级':0.95,'二级':0.9,'三级':0.85},'水利':{'水库':1.1,'堤防':0.9,'灌区':0.85},
+'电力':{'火电':1.1,'水电':1.0,'输变电':0.9},'通信':{'一般':1.0},'化工':{'一般':1.2,'复杂':1.35},'冶金':{'一般':1.1,'复杂':1.25}
+};
+let currentComplexity = 1.0;
+document.addEventListener('DOMContentLoaded', function() {
+updateSubProfessions(); renderPriceTable();
+if (typeof h5 !== 'undefined') h5.ready();
+});
+function updateSubProfessions() {
+const profession = document.getElementById('profession').value;
+const subSelect = document.getElementById('professionSub');
+const subs = professionCoefficients[profession];
+subSelect.innerHTML = '';
+for (const [key, value] of Object.entries(subs)) {
+const option = document.createElement('option');
+option.value = key; option.textContent = key + ' (系数:' + value + ')';
+subSelect.appendChild(option);
+}
+}
+function selectComplexity(value, element) {
+currentComplexity = value;
+document.querySelectorAll('#complexityGroup .radio-label').forEach(el => el.classList.remove('active'));
+element.classList.add('active'); element.querySelector('input').checked = true;
+}
+function toggleCheckbox(label, id) {
+const checkbox = document.getElementById(id);
+checkbox.checked = !checkbox.checked; label.classList.toggle('checked', checkbox.checked);
+}
+function updateSliderValue(value) { document.getElementById('discountValue').textContent = value + '%'; }
+function interpolateBasePrice(value) {
+if (value <= 0) return 0;
+for (let i = 0; i < basePriceTable.length; i++) {
+const curr = basePriceTable[i];
+if (value >= curr.min && value <= curr.max) {
+const ratio = (value - curr.min) / (curr.max - curr.min);
+const nextPrice = basePriceTable[i + 1]?.price || curr.price;
+return curr.price + (nextPrice - curr.price) * ratio;
+}
+}
+const last = basePriceTable[basePriceTable.length - 1];
+const prev = basePriceTable[basePriceTable.length - 2];
+return last.price + ((last.price - prev.price) / (last.max - prev.max)) * (value - last.min);
+}
+function calculate() {
+const value = parseFloat(document.getElementById('projectValue').value);
+if (!value || value <= 0) { alert('请输入有效的工程投资额'); return; }
+const profession = document.getElementById('profession').value;
+const professionSub = document.getElementById('professionSub').value;
+const profCoeff = professionCoefficients[profession][professionSub];
+const complexCoeff = currentComplexity;
+let addCoeff = 1.0;
+['rebuild', 'remote', 'newTech', 'shortCycle'].forEach(factor => {
+if (document.getElementById(factor).checked) addCoeff *= parseFloat(document.getElementById(factor).dataset.coeff);
+});
+const discount = parseInt(document.getElementById('discount').value) / 100;
+const basePrice = interpolateBasePrice(value);
+const benchmarkPrice = basePrice * profCoeff * complexCoeff * addCoeff;
+const finalFee = benchmarkPrice * discount;
+document.getElementById('basePrice').textContent = basePrice.toFixed(2) + ' 万元';
+document.getElementById('profCoeff').textContent = profCoeff;
+document.getElementById('complexCoeff').textContent = complexCoeff;
+document.getElementById('addCoeff').textContent = addCoeff.toFixed(2);
+document.getElementById('benchmarkPrice').textContent = benchmarkPrice.toFixed(2) + ' 万元';
+document.getElementById('discountRate').textContent = (discount * 100) + '%';
+document.getElementById('finalFee').textContent = finalFee.toFixed(2);
+document.getElementById('finalFeeYuan').textContent = (finalFee * 10000).toLocaleString() + ' 元';
+document.getElementById('formula').textContent = '公式：' + basePrice.toFixed(2) + ' × ' + profCoeff + ' × ' + complexCoeff + ' × ' + addCoeff.toFixed(2) + ' × ' + (discount * 100).toFixed(0) + '% = ' + finalFee.toFixed(2) + '万元';
+document.getElementById('resultCard').classList.remove('hidden');
+document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+}
+function renderPriceTable() {
+const tbody = document.getElementById('priceTableBody');
+basePriceTable.forEach(item => {
+const row = document.createElement('tr');
+row.innerHTML = '<td>' + item.min.toLocaleString() + '-' + item.max.toLocaleString() + '</td><td>' + item.price.toFixed(2) + '</td>';
+tbody.appendChild(row);
+});
+}
+</script>
+</body>
+</html>
